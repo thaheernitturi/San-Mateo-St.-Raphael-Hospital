@@ -1,5 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import hospitalImg from "../../assets/hospital.png";
+import marcusImg from "../../assets/doctors/marcus.jpeg";
+import chaseImg from "../../assets/doctors/chase.jpeg";
+import jamesImg from "../../assets/doctors/james.jpeg";
+import houseImg from "../../assets/doctors/House.jpeg";
+import morganImg from "../../assets/doctors/morgan.jpeg";
+import alexImg from "../../assets/doctors/alex.jpeg";
+import audreyImg from "../../assets/doctors/audrey.jpg";
+import claireImg from "../../assets/doctors/claire.jpg";
+import neilImg from "../../assets/doctors/neil.jpeg";
+import shaunImg from "../../assets/doctors/shaun.jpeg";
+import icuImg from "../../assets/services/ICU.jpg";
+import otImg from "../../assets/services/OT.jpg";
+import pharmacyImg from "../../assets/services/Pharmacy.jpg";
+import labImg from "../../assets/services/lab.jpg";
+import mriImg from "../../assets/services/MRI.jpg";
 import "./VisionHospitalLanding.css";
 
 const DOCTORS_LIST = [
@@ -11,7 +26,7 @@ const DOCTORS_LIST = [
     experience: "14+ years in acute internal medicine and chronic care management",
     education: "MD, Johns Hopkins University School of Medicine",
     email: "marcus@gmail.com",
-    image: new URL("../../assets/doctors/marcus.jpeg", import.meta.url).href,
+    image: marcusImg,
   },
   {
     id: "chase",
@@ -21,7 +36,7 @@ const DOCTORS_LIST = [
     experience: "11+ years in critical care and multi-organ ICU stabilization",
     education: "MBBS, University of Melbourne · Critical Care Fellowship",
     email: "chase@gmail.com",
-    image: new URL("../../assets/doctors/chase.jpeg", import.meta.url).href,
+    image: chaseImg,
   },
   {
     id: "james",
@@ -31,7 +46,7 @@ const DOCTORS_LIST = [
     experience: "16+ years in medical oncology and targeted cancer therapies",
     education: "MD, PhD, Columbia University Vagelos College of Physicians and Surgeons",
     email: "james@gmail.com",
-    image: new URL("../../assets/doctors/james.jpeg", import.meta.url).href,
+    image: jamesImg,
   },
   {
     id: "house",
@@ -41,7 +56,7 @@ const DOCTORS_LIST = [
     experience: "18+ years in complex clinical diagnostics and infectious diseases",
     education: "MD, Johns Hopkins University School of Medicine",
     email: "house@gmail.com",
-    image: new URL("../../assets/doctors/House.jpeg", import.meta.url).href,
+    image: houseImg,
   },
   {
     id: "morgan",
@@ -51,7 +66,7 @@ const DOCTORS_LIST = [
     experience: "9+ years in emergency and minimally invasive general surgery",
     education: "MD, Mount Sinai School of Medicine",
     email: "morgan@gmail.com",
-    image: new URL("../../assets/doctors/morgan.jpeg", import.meta.url).href,
+    image: morganImg,
   },
   {
     id: "alex",
@@ -61,7 +76,7 @@ const DOCTORS_LIST = [
     experience: "10+ years in pediatric and neonatal surgical care",
     education: "MD, University of Iowa Carver College of Medicine",
     email: "alex@gmail.com",
-    image: new URL("../../assets/doctors/alex.jpeg", import.meta.url).href,
+    image: alexImg,
   },
   {
     id: "audrey",
@@ -71,7 +86,7 @@ const DOCTORS_LIST = [
     experience: "12+ years in adult cardiac reconstruction and thoracic surgery",
     education: "MD, Stanford University School of Medicine",
     email: "audrey@gmail.com",
-    image: new URL("../../assets/doctors/audrey.jpg", import.meta.url).href,
+    image: audreyImg,
   },
   {
     id: "claire",
@@ -81,7 +96,7 @@ const DOCTORS_LIST = [
     experience: "8+ years in acute trauma resuscitation and surgical recovery",
     education: "MD, University of California, San Francisco (UCSF)",
     email: "claire@gmail.com",
-    image: new URL("../../assets/doctors/claire.jpg", import.meta.url).href,
+    image: claireImg,
   },
   {
     id: "neil",
@@ -91,7 +106,7 @@ const DOCTORS_LIST = [
     experience: "13+ years in cardiothoracic surgery and post-operative recovery",
     education: "MD, University of Michigan Medical School",
     email: "neil@gmail.com",
-    image: new URL("../../assets/doctors/neil.jpeg", import.meta.url).href,
+    image: neilImg,
   },
   {
     id: "shaun",
@@ -101,7 +116,7 @@ const DOCTORS_LIST = [
     experience: "6+ years in surgical diagnostics, imaging correlation, and inpatient care",
     education: "MD, San Jose St. Bonaventure Medical School",
     email: "shaun@gmail.com",
-    image: new URL("../../assets/doctors/shaun.jpeg", import.meta.url).href,
+    image: shaunImg,
   },
 ];
 
@@ -110,31 +125,31 @@ const SERVICES_LIST = [
     id: "icu",
     name: "ICU",
     description: "Continuous critical care monitoring and life-support management.",
-    image: new URL("../../assets/services/ICU.jpg", import.meta.url).href,
+    image: icuImg,
   },
   {
     id: "operation-theatres",
     name: "Operation theatres",
     description: "Equipped surgical suites for planned and emergency procedures.",
-    image: new URL("../../assets/services/OT.jpg", import.meta.url).href,
+    image: otImg,
   },
   {
     id: "pharmacy",
     name: "Pharmacy",
     description: "In-house medication dispensing and adherence support.",
-    image: new URL("../../assets/services/Pharmacy.jpg", import.meta.url).href,
+    image: pharmacyImg,
   },
   {
     id: "laboratory",
     name: "Laboratory",
     description: "Clinical diagnostics, blood panels, and pathology testing.",
-    image: new URL("../../assets/services/lab.jpg", import.meta.url).href,
+    image: labImg,
   },
   {
     id: "mri-ct-scan",
     name: "MRI and CT scan",
     description: "High-resolution cross-sectional imaging and neuro-body scans.",
-    image: new URL("../../assets/services/MRI.jpg", import.meta.url).href,
+    image: mriImg,
   },
 ];
 
@@ -384,9 +399,6 @@ export default function VisionHospitalLanding({ onOpenAuth, onResetView }) {
                         src={doc.image}
                         alt={doc.name}
                         className="vision-doctor-img"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
                       />
                       <p className="vision-card-title">{doc.name}</p>
                       <p className="vision-card-desc">{doc.specialty}</p>
@@ -457,9 +469,6 @@ export default function VisionHospitalLanding({ onOpenAuth, onResetView }) {
                 src={service.image}
                 alt={service.name}
                 className="vision-service-img"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
               />
               <p className="vision-card-title">{service.name}</p>
               <p className="vision-card-desc">{service.description}</p>
