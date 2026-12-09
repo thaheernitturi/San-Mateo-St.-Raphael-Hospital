@@ -124,35 +124,41 @@ export async function createAppointment(req, res, next) {
     if (mongoose.Types.ObjectId.isValid(doctorId)) {
       doctor = await User.findOne({ _id: doctorId, role: "doctor" }).lean();
     }
+
+    const fallbackMatch = FALLBACK_DOCTORS.find((d) => d._id === doctorId);
     if (!doctor) {
       doctor =
-        FALLBACK_DOCTORS.find((d) => d._id === doctorId) ||
-        (await User.findOne({ role: "doctor" }).lean());
+        (await User.findOne({ role: "doctor" }).lean()) || fallbackMatch || null;
     }
 
     if (!doctor) {
       return res.status(404).json({ message: "Selected doctor not found" });
     }
 
-    const patientUser = await User.findById(req.user.userId).select("email name phone").lean();
-
     const doctorObjectId = mongoose.Types.ObjectId.isValid(doctor._id)
       ? doctor._id
       : (await User.findOne({ role: "doctor" }).select("_id").lean())?._id || null;
 
-    if (doctorObjectId) {
-      const conflict = await Appointment.findOne({
-        doctorId: doctorObjectId,
-        $or: [{ slotDate: dateValue }, { appointmentDate: dateValue }],
-        $and: [{ $or: [{ timeSlot: slotValue }, { slotTime: slotValue }] }],
-        status: { $ne: "cancelled" },
-      }).lean();
+    if (!doctorObjectId) {
+      return res.status(400).json({
+        message:
+          "No doctor account exists in the database yet. Please create a doctor user first or select a database doctor.",
+      });
+    }
 
-      if (conflict) {
-        return res
-          .status(409)
-          .json({ message: "This time slot is already booked for the selected doctor" });
-      }
+    const patientUser = await User.findById(req.user.userId).select("email name phone").lean();
+
+    const conflict = await Appointment.findOne({
+      doctorId: doctorObjectId,
+      $or: [{ slotDate: dateValue }, { appointmentDate: dateValue }],
+      $and: [{ $or: [{ timeSlot: slotValue }, { slotTime: slotValue }] }],
+      status: { $ne: "cancelled" },
+    }).lean();
+
+    if (conflict) {
+      return res
+        .status(409)
+        .json({ message: "This time slot is already booked for the selected doctor" });
     }
 
     const amount = Number(
@@ -164,7 +170,7 @@ export async function createAppointment(req, res, next) {
     const appointment = await Appointment.create({
       patientId: req.user.userId,
       doctorId: doctorObjectId,
-      doctorName: doctor.name || "",
+      doctorName: fallbackMatch?.name || doctor.name || "",
       department,
       slotDate: dateValue,
       appointmentDate: dateValue,
