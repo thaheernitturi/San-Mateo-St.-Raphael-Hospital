@@ -1,0 +1,53 @@
+.landing-page-root {
+  width: 100%;
+  min-height: 100vh;
+  background: #ffffff;
+  color: #1d1d1f;
+}
+
+.landing-auth-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(29, 29, 31, 0.08);
+}
+
+.landing-auth-header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.landing-brand-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1d1d1f;
+  cursor: pointer;
+  letter-spacing: -0.015em;
+}
+
+.landing-back-btn {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #1d1d1f;
+  border: 1px solid rgba(29, 29, 31, 0.15);
+  border-radius: 999px;
+  padding: 6px 15px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.landing-back-btn:hover {
+  background: rgba(255, 255, 255, 0.95);
+}

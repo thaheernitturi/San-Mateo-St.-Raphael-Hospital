@@ -1,0 +1,62 @@
+:root {
+  --bg-start: #052e23;
+  --bg-mid: #0b4f3a;
+  --bg-end: #0f766e;
+  --glass-bg: rgba(236, 253, 245, 0.1);
+  --glass-border: rgba(167, 243, 208, 0.24);
+  --text-main: #f0fdf4;
+  --text-muted: #bbf7d0;
+  --accent: #34d399;
+  --accent-strong: #10b981;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  color: var(--text-main);
+  background: radial-gradient(circle at 15% 15%, rgba(52, 211, 153, 0.25), transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.22), transparent 45%),
+    linear-gradient(135deg, var(--bg-start), var(--bg-mid), var(--bg-end));
+}
+
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(2, 24, 18, 0.35);
+}
+
+.glass-btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #032219;
+  font-weight: 600;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+.glass-btn-secondary {
+  background: rgba(209, 250, 229, 0.12);
+  color: var(--text-main);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+.glass-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(6, 46, 35, 0.45);
+  color: var(--text-main);
+}

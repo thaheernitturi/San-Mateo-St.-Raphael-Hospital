@@ -1,0 +1,120 @@
+.booking-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border: 1px solid rgba(29, 29, 31, 0.1);
+  border-radius: 24px;
+  padding: 28px;
+  color: #1d1d1f;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.05);
+}
+
+.booking-steps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.booking-step-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #f5f5f7;
+  color: #6e6e73;
+}
+
+.booking-step-pill.is-active {
+  background: #1d1d1f;
+  color: #ffffff;
+}
+
+.booking-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin: 14px 0 20px;
+}
+
+.booking-option-btn {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(29, 29, 31, 0.14);
+  background: #ffffff;
+  color: #1d1d1f;
+  cursor: pointer;
+}
+
+.booking-option-btn.is-selected {
+  border-color: #1d1d1f;
+  background: #f5f5f7;
+  font-weight: 600;
+}
+
+.booking-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.booking-input {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(29, 29, 31, 0.16);
+  background: #ffffff;
+  color: #1d1d1f;
+  font-size: 14px;
+}
+
+.booking-summary {
+  border: 1px solid rgba(29, 29, 31, 0.12);
+  border-radius: 16px;
+  padding: 16px;
+  background: #fafafa;
+  margin-bottom: 18px;
+}
+
+.booking-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.booking-btn-primary {
+  background: #1d1d1f;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.booking-btn-secondary {
+  background: #ffffff;
+  color: #1d1d1f;
+  border: 1px solid rgba(29, 29, 31, 0.18);
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.booking-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+
+.booking-success {
+  color: #15803d;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 12px 0 0;
+}
