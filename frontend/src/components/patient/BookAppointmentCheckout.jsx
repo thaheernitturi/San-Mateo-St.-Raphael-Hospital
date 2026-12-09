@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "";
+const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+
+async function parseResponseBody(res) {
+  const rawText = await res.text();
+  if (!rawText) return {};
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return { message: `Unexpected response format (${res.status}).` };
+  }
+}
 
 export default function BookAppointmentCheckout({ token, doctors = [] }) {
   const [doctorId, setDoctorId] = useState(doctors[0]?._id || doctors[0]?.id || "");
@@ -44,14 +54,21 @@ export default function BookAppointmentCheckout({ token, doctors = [] }) {
       return;
     }
 
+    if (!API_BASE) {
+      setErrorMsg("Backend API URL (VITE_API_BASE) is not configured.");
+      return;
+    }
+
     setLoading(true);
     try {
+      const headers = {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      };
+
       const orderRes = await fetch(`${API_BASE}/api/appointments/book`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers,
         body: JSON.stringify({
           doctorId,
           department,
@@ -68,9 +85,11 @@ export default function BookAppointmentCheckout({ token, doctors = [] }) {
         }),
       });
 
-      const orderData = await orderRes.json().catch(() => ({}));
+      const orderData = await parseResponseBody(orderRes);
       if (!orderRes.ok) {
-        throw new Error(orderData.message || "Could not start appointment payment");
+        throw new Error(
+          orderData.message || `Could not start appointment payment (${orderRes.status})`
+        );
       }
 
       if (!window.Cashfree) {
@@ -88,16 +107,13 @@ export default function BookAppointmentCheckout({ token, doctors = [] }) {
 
       const verifyRes = await fetch(`${API_BASE}/api/payments/cashfree/verify`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers,
         body: JSON.stringify({ orderId: orderData.orderId }),
       });
 
-      const verifyData = await verifyRes.json().catch(() => ({}));
+      const verifyData = await parseResponseBody(verifyRes);
       if (!verifyRes.ok) {
-        throw new Error(verifyData.message || "Payment verification failed");
+        throw new Error(verifyData.message || `Payment verification failed (${verifyRes.status})`);
       }
 
       if (verifyData.orderStatus === "PAID") {
@@ -106,7 +122,7 @@ export default function BookAppointmentCheckout({ token, doctors = [] }) {
         setErrorMsg(`Payment status is ${verifyData.orderStatus || "pending"}.`);
       }
     } catch (err) {
-      setErrorMsg(err.message);
+      setErrorMsg(err.message || "Something went wrong while booking.");
     } finally {
       setLoading(false);
     }
