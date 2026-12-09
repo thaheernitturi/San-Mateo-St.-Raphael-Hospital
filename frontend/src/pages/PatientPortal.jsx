@@ -5,6 +5,23 @@ import CarePlanSection from "../components/patient/CarePlanSection";
 import AppointmentReceiptModal from "../components/patient/AppointmentReceiptModal";
 import "./PatientPortal.css";
 
+const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+
+function apiUrl(path) {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE}${cleanPath}`;
+}
+
+async function parseJsonSafe(res) {
+  const rawText = await res.text();
+  if (!rawText) return {};
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return { message: `Unexpected response format (${res.status}).` };
+  }
+}
+
 function VitalsTrendChart({ vitals, metric }) {
   const points = useMemo(() => {
     const filtered = [...(vitals || [])]
@@ -164,30 +181,36 @@ export default function PatientPortal() {
 
   const loadPortalData = useCallback(async () => {
     if (!token) return;
+    if (!API_BASE) {
+      setErrorMsg("Backend API URL (VITE_API_BASE) is not configured.");
+      return;
+    }
+
     try {
+      const headers = { Authorization: `Bearer ${token}` };
       const [apptRes, vitalsRes, planRes] = await Promise.all([
-        fetch("/api/appointments/my", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-        fetch("/api/vitals", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-        fetch("/api/care-plan/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
+        fetch(apiUrl("/api/appointments/my"), { headers }),
+        fetch(apiUrl("/api/vitals"), { headers }),
+        fetch(apiUrl("/api/care-plan/me"), { headers }),
       ]);
 
       if (apptRes.ok) {
-        const apptData = await apptRes.json();
+        const apptData = await parseJsonSafe(apptRes);
         setAppointments(apptData.appointments || []);
       }
       if (vitalsRes.ok) {
-        const vitalsData = await vitalsRes.json();
+        const vitalsData = await parseJsonSafe(vitalsRes);
         setVitals(vitalsData.vitals || []);
       }
       if (planRes.ok) {
-        const planData = await planRes.json();
+        const planData = await parseJsonSafe(planRes);
         setCarePlan(planData.carePlan || null);
+      }
+
+      if (!apptRes.ok && !vitalsRes.ok && !planRes.ok) {
+        setErrorMsg(`Unable to load portal records (${apptRes.status}).`);
+      } else {
+        setErrorMsg("");
       }
     } catch {
       setErrorMsg("Unable to load portal records.");
@@ -204,6 +227,12 @@ export default function PatientPortal() {
     setStatusMsg("");
     setErrorMsg("");
 
+    if (!API_BASE) {
+      setErrorMsg("Backend API URL (VITE_API_BASE) is not configured.");
+      setSaving(false);
+      return;
+    }
+
     const payload = {
       notes: symptoms.trim(),
     };
@@ -217,7 +246,7 @@ export default function PatientPortal() {
     }
 
     try {
-      const res = await fetch("/api/vitals", {
+      const res = await fetch(apiUrl("/api/vitals"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -225,9 +254,9 @@ export default function PatientPortal() {
         },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await parseJsonSafe(res);
       if (!res.ok) {
-        throw new Error(data.message || "Failed to save vitals");
+        throw new Error(data.message || `Failed to save vitals (${res.status})`);
       }
       setStatusMsg("Vitals saved and shared with your assigned doctor.");
       setSymptoms("");
@@ -244,14 +273,20 @@ export default function PatientPortal() {
     setStatusMsg("");
     setErrorMsg("");
 
+    if (!API_BASE) {
+      setErrorMsg("Backend API URL (VITE_API_BASE) is not configured.");
+      setBusyApptId("");
+      return;
+    }
+
     try {
-      const res = await fetch(`/api/appointments/${appointmentId}/cancel`, {
+      const res = await fetch(apiUrl(`/api/appointments/${appointmentId}/cancel`), {
         method: "PATCH",
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await res.json();
+      const data = await parseJsonSafe(res);
       if (!res.ok) {
-        throw new Error(data.message || "Could not cancel appointment");
+        throw new Error(data.message || `Could not cancel appointment (${res.status})`);
       }
       setStatusMsg("Appointment cancelled and slot released.");
       if (selectedReceiptAppt?._id === appointmentId && data.appointment) {
