@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import "./BookAppointmentFlow.css";
 
+const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+
 const STEPS = [
   "1. Department",
   "2. Doctor",
@@ -37,12 +39,29 @@ const FALLBACK_SLOTS = [
   "04:00 PM",
 ];
 
+function apiUrl(path) {
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+  return `${API_BASE}${cleanPath}`;
+}
+
+async function parseJsonSafe(res) {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: `Server returned non-JSON response (${res.status}).` };
+  }
+}
+
 function ensureCashfreeSdk() {
   if (window.Cashfree) {
     return Promise.resolve(window.Cashfree);
   }
   return new Promise((resolve, reject) => {
-    const existing = document.querySelector('script[src="https://sdk.cashfree.com/js/v3/cashfree.js"]');
+    const existing = document.querySelector(
+      'script[src="https://sdk.cashfree.com/js/v3/cashfree.js"]'
+    );
     if (existing) {
       existing.addEventListener("load", () => resolve(window.Cashfree));
       existing.addEventListener("error", () => reject(new Error("Failed to load Cashfree SDK")));
@@ -93,10 +112,10 @@ export default function BookAppointmentFlow({ onBooked }) {
   useEffect(() => {
     async function loadCatalog() {
       try {
-        const res = await fetch("/api/appointments/catalog", {
+        const res = await fetch(apiUrl("/api/appointments/catalog"), {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const data = await res.json();
+        const data = await parseJsonSafe(res);
 
         const apiDoctors =
           res.ok && Array.isArray(data.doctors) && data.doctors.length > 0
@@ -130,10 +149,10 @@ export default function BookAppointmentFlow({ onBooked }) {
           doctorId: selectedDoctor._id,
           date: appointmentDate,
         });
-        const res = await fetch(`/api/appointments/slots?${params.toString()}`, {
+        const res = await fetch(apiUrl(`/api/appointments/slots?${params.toString()}`), {
           headers: { Authorization: `Bearer ${token}` },
         });
-        const data = await res.json();
+        const data = await parseJsonSafe(res);
 
         if (res.ok && Array.isArray(data.availableSlots)) {
           setAvailableSlots(data.availableSlots);
@@ -157,10 +176,16 @@ export default function BookAppointmentFlow({ onBooked }) {
   async function handleConfirm() {
     setError("");
     setConfirmedMsg("");
+
+    if (!API_BASE) {
+      setError("Backend API URL (VITE_API_BASE) is not configured.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/appointments", {
+      const res = await fetch(apiUrl("/api/appointments"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -176,9 +201,9 @@ export default function BookAppointmentFlow({ onBooked }) {
         }),
       });
 
-      const data = await res.json();
+      const data = await parseJsonSafe(res);
       if (!res.ok) {
-        throw new Error(data.message || "Could not initiate appointment payment");
+        throw new Error(data.message || `Could not initiate appointment payment (${res.status})`);
       }
 
       if (!data.paymentSessionId) {
@@ -195,7 +220,7 @@ export default function BookAppointmentFlow({ onBooked }) {
         redirectTarget: "_modal",
       });
 
-      const verifyRes = await fetch("/api/appointments/verify-payment", {
+      const verifyRes = await fetch(apiUrl("/api/appointments/verify-payment"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -204,9 +229,9 @@ export default function BookAppointmentFlow({ onBooked }) {
         body: JSON.stringify({ orderId: data.orderId }),
       });
 
-      const verifyData = await verifyRes.json();
+      const verifyData = await parseJsonSafe(verifyRes);
       if (!verifyRes.ok) {
-        throw new Error(verifyData.message || "Could not verify payment");
+        throw new Error(verifyData.message || `Could not verify payment (${verifyRes.status})`);
       }
 
       if (verifyData.orderStatus === "PAID") {
