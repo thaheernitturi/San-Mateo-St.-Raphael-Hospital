@@ -3,6 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./DoctorPortal.css";
 
+const API_BASE = String(import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+
+function buildApiUrl(path) {
+  return API_BASE ? `${API_BASE}${path}` : path;
+}
+
 const ALLOWED_TIME_SLOTS = [
   { value: "08:00", label: "8 AM" },
   { value: "12:00", label: "12 PM" },
@@ -134,7 +140,7 @@ export default function DoctorPortal({ token: propToken, user: propUser, onLogou
   async function fetchEscalations() {
     if (!token) return;
     try {
-      const res = await fetch("/api/doctor/escalations", {
+      const res = await fetch(buildApiUrl("/api/doctor/escalations"), {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -163,9 +169,12 @@ export default function DoctorPortal({ token: propToken, user: propUser, onLogou
       if (statusFilter) params.set("status", statusFilter);
       if (dateFilter) params.set("date", dateFilter);
 
-      const res = await fetch(`/api/doctor/schedule?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch(
+        buildApiUrl(`/api/doctor/schedule?${params.toString()}`),
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.message || "Failed to load schedule");
@@ -185,38 +194,40 @@ export default function DoctorPortal({ token: propToken, user: propUser, onLogou
     }
   }
 
- async function handleMarkReviewDone(vitalId) {
-  setAcknowledgingId(vitalId);
-  setMessage("");
+  async function handleMarkReviewDone(vitalId) {
+    if (!token || !vitalId) return;
+    setAcknowledgingId(vitalId);
+    setFeedback("");
 
-  try {
-    const res = await fetch(`${API_BASE}/api/doctor/vitals/${vitalId}/acknowledge`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        ...authHeaders,
-      },
-      body: JSON.stringify({
-        doctorNote:
-          reviewNotes[vitalId] !== undefined
-            ? reviewNotes[vitalId]
-            : "Reviewed vitals alert",
-      }),
-    });
+    try {
+      const res = await fetch(
+        buildApiUrl(`/api/doctor/vitals/${vitalId}/acknowledge`),
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            doctorNote: "Reviewed vitals alert",
+          }),
+        }
+      );
 
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.message || "Failed to mark review as done");
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to mark review as done");
+      }
+
+      await Promise.all([fetchEscalations(), fetchSchedule()]);
+      setFeedback("Vitals review marked as done.");
+    } catch (err) {
+      setFeedback(err.message || "Error marking vitals review as done");
+    } finally {
+      setAcknowledgingId("");
     }
-
-    await Promise.all([fetchEscalations(), fetchSchedule()]);
-    setMessage("Vitals review marked as done.");
-  } catch (err) {
-    setMessage(err.message || "Error marking vitals review as done");
-  } finally {
-    setAcknowledgingId("");
   }
-}
+
   function handleAddMedication() {
     const trimmedName = newMedName.trim();
     if (!trimmedName) return;
@@ -284,7 +295,9 @@ export default function DoctorPortal({ token: propToken, user: propUser, onLogou
 
     try {
       const res = await fetch(
-        `/api/doctor/appointments/${selectedAppointment._id}/complete`,
+        buildApiUrl(
+          `/api/doctor/appointments/${selectedAppointment._id}/complete`
+        ),
         {
           method: "PATCH",
           headers: {
